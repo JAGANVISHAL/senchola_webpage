@@ -1,5 +1,6 @@
 package com.senchola.gateway;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
@@ -9,8 +10,12 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.RouterFunctions;
+import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.WebFilter;
 import reactor.core.publisher.Mono;
 
@@ -49,6 +54,47 @@ public class ApiGatewayApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(ApiGatewayApplication.class, args);
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> gatewayLandingRoute(
+            @Value("${app.frontend-url:https://jaganvishal.github.io/senchola_webpage/}") String frontendUrl
+    ) {
+        String safeFrontendUrl = frontendUrl.replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+        String html = """
+                <!doctype html>
+                <html lang="en">
+                <head>
+                  <meta charset="UTF-8" />
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                  <title>Senchola API Gateway & Admin Portal</title>
+                  <style>
+                    body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:#071928; color:#e2e8f0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+                    .card { max-width:520px; width:100%%; background:#0d2336; border:1px solid rgba(94,234,212,.25); border-radius:16px; padding:32px; box-shadow:0 24px 54px rgba(0,0,0,.45); }
+                    h1 { margin:0 0 8px; font-size:1.35rem; color:#5eead4; }
+                    p { margin:0 0 22px; color:#cbd5e1; line-height:1.55; }
+                    .actions { display:flex; flex-wrap:wrap; gap:12px; }
+                    a { text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:600; font-size:.92rem; }
+                    .primary { background:#0b8f77; color:#fff; }
+                    .secondary { background:rgba(255,255,255,.08); color:#e2e8f0; border:1px solid rgba(148,163,184,.35); }
+                  </style>
+                </head>
+                <body>
+                  <div class="card">
+                    <h1>Senchola API Gateway</h1>
+                    <p>Backend microservices gateway is online. Open the Senchola website or sign in to the Admin Portal below.</p>
+                    <div class="actions">
+                      <a class="primary" href="%s">Open Senchola Website</a>
+                      <a class="secondary" href="/jsp/login">Open Admin Portal (JSP)</a>
+                      <a class="secondary" href="/actuator/health">Health Status</a>
+                    </div>
+                  </div>
+                </body>
+                </html>
+                """.formatted(safeFrontendUrl);
+        return RouterFunctions.route()
+                .GET("/", request -> ServerResponse.ok().contentType(MediaType.TEXT_HTML).bodyValue(html))
+                .build();
     }
 
     @Bean

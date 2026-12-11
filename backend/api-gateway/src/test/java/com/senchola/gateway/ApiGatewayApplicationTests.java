@@ -26,6 +26,15 @@ class ApiGatewayApplicationTests {
     @Test
     void attachesSecurityHeadersAndBlocksAbuseProbes() {
         webTestClient.get()
+                .uri("/")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .value(body -> org.assertj.core.api.Assertions.assertThat(body)
+                        .contains("Senchola API Gateway")
+                        .contains("/jsp/login"));
+
+        webTestClient.get()
                 .uri("/actuator/health")
                 .exchange()
                 .expectStatus().isOk()
