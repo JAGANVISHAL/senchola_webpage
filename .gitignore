@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+uploads/
+data/*.db
+data/*.properties
+*.mv.db
+*.trace.db
+.env
+*.log
+*.bak
+.DS_Store

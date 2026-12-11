@@ -1,0 +1,18 @@
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+ARG MODULE_NAME
+WORKDIR /workspace
+COPY pom.xml ./
+COPY discovery-service/pom.xml discovery-service/
+COPY api-gateway/pom.xml api-gateway/
+COPY content-service/pom.xml content-service/
+COPY inquiry-service/pom.xml inquiry-service/
+COPY admin-jsp-service/pom.xml admin-jsp-service/
+COPY . .
+RUN mvn -B -pl ${MODULE_NAME} -am -DskipTests package
+
+FROM eclipse-temurin:17-jre-jammy
+ARG MODULE_NAME
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=build /workspace/${MODULE_NAME}/target/*.?ar /app/app.jar
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

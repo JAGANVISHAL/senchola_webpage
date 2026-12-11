@@ -1,0 +1,81 @@
+server:
+  port: ${SERVER_PORT:8081}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/xml,text/plain,text/html,text/css,application/javascript
+  tomcat:
+    threads:
+      max: 400
+      min-spare: 32
+    accept-count: 1000
+    max-connections: 10000
+    keep-alive-timeout: 15s
+    max-keep-alive-requests: 200
+
+spring:
+  application:
+    name: content-service
+  datasource:
+    url: jdbc:h2:file:${DATA_DIR:./data}/senchola-content;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 40
+      minimum-idle: 10
+      connection-timeout: 10000
+      idle-timeout: 300000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  admin:
+    username: ${SENCHOLA_INTERNAL_USER:senchola-internal}
+    password: ${SENCHOLA_INTERNAL_PASS:senchola-internal-dev}
+  seo:
+    base-url: ${SENCHOLA_PUBLIC_URL:https://senchola.com}
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+    enabled: ${EUREKA_ENABLED:true}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:senchola_content_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:senchola}
+    password: ${DB_PASSWORD:senchola_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect

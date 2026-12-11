@@ -1,0 +1,79 @@
+server:
+  port: ${SERVER_PORT:8083}
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: text/html,text/css,application/javascript,application/json
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 16
+    accept-count: 500
+    max-connections: 4096
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: admin-jsp-service
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${GMAIL_USER:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+  admin:
+    username: ${SENCHOLA_ADMIN_USER:admin}
+    password: ${SENCHOLA_ADMIN_PASS:SencholaAdmin@2026}
+    recovery-email: ${SENCHOLA_ADMIN_RECOVERY_EMAIL:${SENCHOLA_MAIL_TO:${GMAIL_USER:}}}
+    credentials-file: ${DATA_DIR:./data}/admin-credentials.properties
+  internal:
+    username: ${SENCHOLA_INTERNAL_USER:senchola-internal}
+    password: ${SENCHOLA_INTERNAL_PASS:senchola-internal-dev}
+    content-base-url: ${CONTENT_SERVICE_URL:http://content-service}
+    inquiry-base-url: ${INQUIRY_SERVICE_URL:http://inquiry-service}
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+    enabled: ${EUREKA_ENABLED:true}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info

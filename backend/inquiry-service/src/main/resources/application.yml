@@ -1,0 +1,113 @@
+server:
+  port: ${SERVER_PORT:8082}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/xml,text/plain,text/html,text/css,application/javascript
+  tomcat:
+    threads:
+      max: 300
+      min-spare: 24
+    accept-count: 1000
+    max-connections: 10000
+    keep-alive-timeout: 15s
+    max-keep-alive-requests: 200
+
+spring:
+  application:
+    name: inquiry-service
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: jdbc:h2:file:${DATA_DIR:./data}/senchola-inquiry;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 10000
+      idle-timeout: 300000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${GMAIL_USER:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+    job-applications-enabled: ${MAIL_JOB_APPLICATIONS_ENABLED:false}
+    refund-requests-enabled: ${MAIL_REFUND_REQUESTS_ENABLED:false}
+    from: ${GMAIL_USER:no-reply@senchola.com}
+    to: ${SENCHOLA_MAIL_TO:${GMAIL_USER:Sales@senchola.com}}
+    send-client-confirmation: ${SEND_CLIENT_CONFIRMATION:true}
+  admin:
+    username: ${SENCHOLA_INTERNAL_USER:senchola-internal}
+    password: ${SENCHOLA_INTERNAL_PASS:senchola-internal-dev}
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+  google-sheets:
+    webhook-url: ${GOOGLE_SHEETS_WEBHOOK_URL:}
+    sheet-name: ${GOOGLE_SHEETS_NAME:sechola_candidates}
+    account-email: ${SENCHOLA_MAIL_TO:${GMAIL_USER:sencholatechnology@gmail.com}}
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+    enabled: ${EUREKA_ENABLED:true}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:senchola_inquiry_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:senchola}
+    password: ${DB_PASSWORD:senchola_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect

@@ -1,0 +1,113 @@
+:root {
+  --sen-teal: #0b8f77;
+  --sen-teal-dark: #076c5a;
+  --sen-teal-bright: #14b89a;
+  --sen-teal-soft: #e6f6f2;
+  --sen-ink: #111827;
+  --sen-text: #1f2937;
+  --sen-muted: #4b5563;
+  --sen-border: #e5e7eb;
+  --sen-bg: #ffffff;
+  --sen-bg-alt: #f8fafc;
+  --sen-dark: #0b1620;
+  --sen-radius: 10px;
+  --sen-radius-pill: 9999px;
+  --sen-max-width: 1320px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #0b8f77 #ecf6f3;
+  }
+}
+
+html::-webkit-scrollbar,
+.sen-modal-body::-webkit-scrollbar,
+.sen-nav::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.sen-modal-body::-webkit-scrollbar,
+.sen-nav::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html::-webkit-scrollbar-track,
+.sen-modal-body::-webkit-scrollbar-track,
+.sen-nav::-webkit-scrollbar-track {
+  background: #edf7f4;
+}
+
+html::-webkit-scrollbar-thumb,
+.sen-modal-body::-webkit-scrollbar-thumb,
+.sen-nav::-webkit-scrollbar-thumb {
+  background: #0b8f77;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.sen-modal-body::-webkit-scrollbar-thumb:hover,
+.sen-nav::-webkit-scrollbar-thumb:hover {
+  background: #14b89a;
+}
+
+html::-webkit-scrollbar-thumb:active,
+.sen-modal-body::-webkit-scrollbar-thumb:active,
+.sen-nav::-webkit-scrollbar-thumb:active {
+  background: #076c5a;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--sen-text);
+  background-color: var(--sen-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  color: var(--sen-ink);
+  line-height: 1.25;
+  margin-top: 0;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
