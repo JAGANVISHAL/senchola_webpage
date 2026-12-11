@@ -25,13 +25,16 @@ public class CookieConsentController {
 
     private final CookieConsentRepository consentRepo;
     private final boolean cookieSecure;
+    private final String cookieSameSite;
 
     public CookieConsentController(
             CookieConsentRepository consentRepo,
-            @Value("${app.cookie.secure:false}") boolean cookieSecure
+            @Value("${app.cookie.secure:false}") boolean cookieSecure,
+            @Value("${app.cookie.same-site:Lax}") String cookieSameSite
     ) {
         this.consentRepo = consentRepo;
         this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
     }
 
     @PostMapping("/consent")
@@ -60,7 +63,7 @@ public class CookieConsentController {
         ResponseCookie cookie = ResponseCookie.from(CONSENT_COOKIE_NAME, consentId)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(Duration.ofDays(180))
                 .build();

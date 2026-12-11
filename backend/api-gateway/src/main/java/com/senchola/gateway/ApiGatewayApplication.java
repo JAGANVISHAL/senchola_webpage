@@ -65,13 +65,15 @@ public class ApiGatewayApplication {
                 headers.set("X-Frame-Options", "SAMEORIGIN");
                 headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
                 headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
-                headers.set("Cross-Origin-Opener-Policy", "same-origin");
-                headers.set("Cross-Origin-Resource-Policy", "same-origin");
                 headers.set("X-Permitted-Cross-Domain-Policies", "none");
                 headers.set("X-DNS-Prefetch-Control", "off");
                 headers.set("X-Gateway-LoadBalancer", "Spring-Cloud-LoadBalancer");
                 if (path.startsWith("/jsp")) {
+                    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+                    headers.set("Cross-Origin-Resource-Policy", "same-origin");
                     headers.set("Content-Security-Policy", JSP_CSP);
+                } else {
+                    headers.set("Cross-Origin-Resource-Policy", "cross-origin");
                 }
                 return Mono.empty();
             });

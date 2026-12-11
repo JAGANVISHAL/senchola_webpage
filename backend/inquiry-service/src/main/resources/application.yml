@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8082}
+  port: ${PORT:${SERVER_PORT:8082}}
   error:
     include-stacktrace: never
     include-message: never
@@ -70,6 +70,7 @@ app:
     password: ${SENCHOLA_INTERNAL_PASS:senchola-internal-dev}
   cookie:
     secure: ${COOKIE_SECURE:false}
+    same-site: ${COOKIE_SAME_SITE:Lax}
   google-sheets:
     webhook-url: ${GOOGLE_SHEETS_WEBHOOK_URL:}
     sheet-name: ${GOOGLE_SHEETS_NAME:sechola_candidates}
@@ -101,10 +102,10 @@ spring:
     activate:
       on-profile: mysql
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:senchola_inquiry_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:mysql://${DB_HOST:${MYSQLHOST:localhost}}:${DB_PORT:${MYSQLPORT:3306}}/${DB_NAME:${MYSQLDATABASE:senchola_inquiry_db}}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${DB_USER:senchola}
-    password: ${DB_PASSWORD:senchola_pass}
+    username: ${DB_USER:${MYSQLUSER:senchola}}
+    password: ${DB_PASSWORD:${MYSQLPASSWORD:senchola_pass}}
   jpa:
     hibernate:
       ddl-auto: update

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { submitConsultation } from '../services/apiClient';
+import { getBackendUnavailableMessage, submitConsultation } from '../services/apiClient';
 
 const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'png', 'jpg', 'jpeg', 'zip'];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -83,8 +83,10 @@ export default function ConsultationForm({ id = 'consultation' }) {
         setSubmitState({
           ok: true,
           mode: 'frontend-only',
-          message:
+          message: getBackendUnavailableMessage(
             'Validation passed! Note: The Spring Boot API Gateway (:8080) is not currently reachable in this browser preview, so this submission was validated locally only and not persisted to the database.',
+            'Validation passed, but the backend API server is temporarily unreachable. Please retry in a few moments so your consultation is saved.'
+          ),
         });
       }
     } finally {

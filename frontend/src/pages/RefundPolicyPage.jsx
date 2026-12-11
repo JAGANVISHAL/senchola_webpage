@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
-import { submitRefundRequest } from '../services/apiClient';
+import { getBackendUnavailableMessage, submitRefundRequest } from '../services/apiClient';
 
 export default function RefundPolicyPage() {
   const [form, setForm] = useState({
@@ -41,8 +41,10 @@ export default function RefundPolicyPage() {
       } else {
         setStatus({
           kind: 'info',
-          message:
+          message: getBackendUnavailableMessage(
             'Validation passed! Note: Spring Boot Inquiry Service (:8080) is not running in this standalone preview, so this refund request was validated locally only.',
+            'Validation passed, but the backend inquiry server is temporarily unreachable. Please retry in a few moments to log your refund ticket.'
+          ),
         });
       }
     } finally {

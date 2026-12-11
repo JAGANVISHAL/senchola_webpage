@@ -64,5 +64,18 @@ Open `http://localhost` (port 80 via Nginx Load Balancer).
 
 ---
 
-## 3. Content Review Note
+## 3. Split Cloud Deployment (GitHub Pages Frontend + Railway Java/MySQL Backend)
+
+1. **Create a Railway project** from `JAGANVISHAL/senchola_webpage` with **1 MySQL database** and **4 backend services** (each using Root Directory `backend` and Dockerfile `Dockerfile.service`):
+   - **`content-service`**: `MODULE_NAME=content-service`, `PORT=8081`, `EUREKA_ENABLED=false`, `SPRING_PROFILES_ACTIVE=mysql`, `MYSQLHOST`/`MYSQLPORT`/`MYSQLDATABASE`/`MYSQLUSER`/`MYSQLPASSWORD` (linked from Railway MySQL), `SENCHOLA_INTERNAL_USER`, `SENCHOLA_INTERNAL_PASS`
+   - **`inquiry-service`**: `MODULE_NAME=inquiry-service`, `PORT=8082`, `EUREKA_ENABLED=false`, `SPRING_PROFILES_ACTIVE=mysql`, linked MySQL vars, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=None`, `SENCHOLA_INTERNAL_USER`, `SENCHOLA_INTERNAL_PASS`
+   - **`admin-jsp-service`**: `MODULE_NAME=admin-jsp-service`, `PORT=8083`, `EUREKA_ENABLED=false`, `CONTENT_SERVICE_URL=http://content-service.railway.internal:8081`, `INQUIRY_SERVICE_URL=http://inquiry-service.railway.internal:8082`, `SENCHOLA_ADMIN_USER`, `SENCHOLA_ADMIN_PASS`, `SENCHOLA_INTERNAL_USER`, `SENCHOLA_INTERNAL_PASS`
+   - **`api-gateway`** *(generate a Public Domain in Railway Networking)*: `MODULE_NAME=api-gateway`, `EUREKA_ENABLED=false`, `CONTENT_SERVICE_URI=http://content-service.railway.internal:8081`, `INQUIRY_SERVICE_URI=http://inquiry-service.railway.internal:8082`, `ADMIN_SERVICE_URI=http://admin-jsp-service.railway.internal:8083`, `CORS_ALLOWED_ORIGIN=https://jaganvishal.github.io`
+2. **Connect GitHub Pages to your Railway Gateway HTTPS URL**:
+   - In GitHub **Settings → Secrets and variables → Actions → Variables**, add `VITE_BACKEND_URL` set to your Railway `api-gateway` URL (e.g. `https://api-gateway-production-xxxx.up.railway.app`, no trailing slash).
+   - Re-run the **Deploy Frontend to GitHub Pages** workflow so forms, content sync, and the **Admin Portal (JSP)** link target your live HTTPS backend.
+
+---
+
+## 4. Content Review Note
 - In the WordPress SQL export (`cjdqpthcjc.sql`), the **E-Learning Application** case study (`#38611`) mentions `"ValueCoders"` in its body text. That original text has been preserved faithfully without silent rewriting and is flagged here for your editorial review before publishing.

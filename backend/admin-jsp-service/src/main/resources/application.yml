@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8083}
+  port: ${PORT:${SERVER_PORT:8083}}
   forward-headers-strategy: framework
   error:
     include-stacktrace: never
@@ -57,7 +57,9 @@ app:
     username: ${SENCHOLA_INTERNAL_USER:senchola-internal}
     password: ${SENCHOLA_INTERNAL_PASS:senchola-internal-dev}
     content-base-url: ${CONTENT_SERVICE_URL:http://content-service}
+    content-direct-url: ${CONTENT_DIRECT_URL:${CONTENT_SERVICE_URL:http://127.0.0.1:8081}}
     inquiry-base-url: ${INQUIRY_SERVICE_URL:http://inquiry-service}
+    inquiry-direct-url: ${INQUIRY_DIRECT_URL:${INQUIRY_SERVICE_URL:http://127.0.0.1:8082}}
 
 eureka:
   client:

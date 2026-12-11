@@ -7,6 +7,7 @@ import blogPosts from '../data/blogPosts.json';
 import jobOpenings from '../data/jobOpenings.json';
 import { fetchAllBlogs, fetchAllPages } from '../services/apiClient';
 import { useLiveJobOpenings } from '../hooks/useLiveJobOpenings';
+import { getBackendUrl } from '../services/apiClient';
 import {
   ENGINEERING_SERVICES,
   SOLUTIONS_WE_DELIVER,
@@ -210,7 +211,7 @@ export default function SiteViewPage() {
                   ))}
                   {matches('JSP Admin Portal', '/jsp/admin/dashboard') && (
                     <a
-                      href="/jsp/admin/dashboard"
+                      href={getBackendUrl('/jsp/admin/dashboard')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sen-siteview-card"
@@ -227,7 +228,7 @@ export default function SiteViewPage() {
                   )}
                   {matches('Dynamic XML Sitemap', '/sitemap.xml') && (
                     <a
-                      href="/sitemap.xml"
+                      href={getBackendUrl('/sitemap.xml')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sen-siteview-card"
@@ -244,7 +245,7 @@ export default function SiteViewPage() {
                   )}
                   {matches('Robots.txt', '/robots.txt') && (
                     <a
-                      href="/robots.txt"
+                      href={getBackendUrl('/robots.txt')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sen-siteview-card"

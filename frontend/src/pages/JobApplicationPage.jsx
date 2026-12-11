@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import { DEGREE_GROUPS, EXPERIENCE_LEVELS, INDIA_COLLEGES } from '../data/educationOptions';
 import { useLiveJobOpenings } from '../hooks/useLiveJobOpenings';
-import { submitJobApplication } from '../services/apiClient';
+import { getBackendUnavailableMessage, submitJobApplication } from '../services/apiClient';
 
 const OTHER_COLLEGE_OPTION = '__OTHER_COLLEGE__';
 const OTHER_DEGREE_OPTION = '__OTHER_DEGREE__';
@@ -132,7 +132,10 @@ export default function JobApplicationPage() {
       } else {
         setStatusMsg({
           kind: 'info',
-          text: 'Candidate details validated locally. Start the Spring Boot backend (:8080) to save in MySQL and sync to the Candidate Sheet pipeline.',
+          text: getBackendUnavailableMessage(
+            'Candidate details validated locally. Start the Spring Boot backend (:8080) to save in MySQL and sync to the Candidate Sheet pipeline.',
+            'Candidate details validated, but the backend API server is temporarily unreachable. Please retry in a few moments so your application is saved.'
+          ),
         });
       }
     } finally {

@@ -2,6 +2,7 @@ package com.senchola.admin;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
@@ -24,7 +25,14 @@ public class AdminJspServiceApplication extends SpringBootServletInitializer {
 
     @Bean
     @LoadBalanced
+    @ConditionalOnProperty(name = "eureka.client.enabled", havingValue = "true", matchIfMissing = true)
     public RestTemplate loadBalancedRestTemplate() {
+        return new RestTemplate();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "eureka.client.enabled", havingValue = "false")
+    public RestTemplate directRestTemplate() {
         return new RestTemplate();
     }
 }

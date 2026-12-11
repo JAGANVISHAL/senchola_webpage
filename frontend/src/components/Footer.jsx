@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FOOTER_COLUMNS, OFFICE_LOCATIONS } from '../data/homeData';
 import { usePrivacyPreferences } from '../context/PrivacyStateContext';
+import { getBackendUrl } from '../services/apiClient';
 
 const SOCIAL_LINKS = [
   {
@@ -133,7 +134,7 @@ export default function Footer() {
             <button type="button" className="sen-link-button" onClick={openModal}>
               Cookie Settings
             </button>
-            <a href="/jsp/admin/dashboard" target="_blank" rel="noopener noreferrer">
+            <a href={getBackendUrl('/jsp/admin/dashboard')} target="_blank" rel="noopener noreferrer">
               Admin Portal (JSP)
             </a>
           </div>

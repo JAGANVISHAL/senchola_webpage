@@ -1,4 +1,29 @@
-const API_BASE = '/api';
+const trimTrailingSlash = (value) => (typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '');
+
+const rawBackendUrl = trimTrailingSlash(import.meta.env?.VITE_BACKEND_URL);
+const rawApiUrl = trimTrailingSlash(import.meta.env?.VITE_API_BASE_URL);
+
+export const BACKEND_BASE_URL = rawBackendUrl || (rawApiUrl.endsWith('/api') ? rawApiUrl.slice(0, -4) : '');
+const API_BASE = rawApiUrl || (BACKEND_BASE_URL ? `${BACKEND_BASE_URL}/api` : '/api');
+export const HAS_CONFIGURED_BACKEND = Boolean(BACKEND_BASE_URL || rawApiUrl);
+
+/**
+ * Resolves a backend gateway path (e.g. /jsp/admin/dashboard, /sitemap.xml)
+ * against VITE_BACKEND_URL when split-hosted, or relative to current origin locally.
+ */
+export function getBackendUrl(path = '/') {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return BACKEND_BASE_URL ? `${BACKEND_BASE_URL}${normalizedPath}` : normalizedPath;
+}
+
+/**
+ * Selects a clear offline/unavailable fallback notice depending on whether
+ * the build targets a configured remote backend URL or local preview mode.
+ */
+export function getBackendUnavailableMessage(localMessage, remoteMessage) {
+  return HAS_CONFIGURED_BACKEND ? remoteMessage : localMessage;
+}
+
 const GET_CACHE_TTL_MS = 60_000;
 const MAX_CACHE_ENTRIES = 200;
 const getResponseCache = new Map();

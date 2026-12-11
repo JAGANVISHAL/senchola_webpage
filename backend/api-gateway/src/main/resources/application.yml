@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   max-http-request-header-size: 16KB
   netty:
     connection-timeout: 10s
@@ -38,6 +38,8 @@ spring:
               - "http://localhost:*"
               - "http://127.0.0.1:*"
               - "http://[::1]:*"
+              - "https://jaganvishal.github.io"
+              - "${CORS_ALLOWED_ORIGIN:https://jaganvishal.github.io}"
               - "https://senchola.com"
               - "https://*.senchola.com"
             allowedMethods:
@@ -51,20 +53,21 @@ spring:
             allowCredentials: true
       routes:
         - id: content-service-api
-          uri: lb://content-service
+          uri: ${CONTENT_SERVICE_URI:lb://content-service}
           predicates:
             - Path=/api/content/**,/sitemap.xml,/robots.txt
         - id: inquiry-service-api
-          uri: lb://inquiry-service
+          uri: ${INQUIRY_SERVICE_URI:lb://inquiry-service}
           predicates:
             - Path=/api/inquiries/**,/api/cookies/**
         - id: admin-jsp-portal
-          uri: lb://admin-jsp-service
+          uri: ${ADMIN_SERVICE_URI:lb://admin-jsp-service}
           predicates:
             - Path=/jsp/**
 
 eureka:
   client:
+    enabled: ${EUREKA_ENABLED:true}
     registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
