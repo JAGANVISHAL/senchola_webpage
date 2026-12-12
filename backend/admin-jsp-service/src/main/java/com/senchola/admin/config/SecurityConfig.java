@@ -24,7 +24,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -66,8 +66,7 @@ public class SecurityConfig {
                                 "/jsp/forgot-password/**",
                                 "/jsp/assets/**",
                                 "/WEB-INF/jsp/**",
-                                "/actuator/health",
-                                "/actuator/info"
+                                "/actuator/health"
                         ).permitAll()
                         .requestMatchers("/jsp/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

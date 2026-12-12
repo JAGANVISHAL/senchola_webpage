@@ -23,7 +23,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -61,7 +61,7 @@ public class SecurityConfig {
                                 "/api/inquiries/refund-requests/**",
                                 "/api/cookies/consent"
                         ).permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/api/inquiries/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

@@ -1,6 +1,8 @@
 package com.senchola.admin.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -29,6 +31,7 @@ import java.util.*;
 @RequestMapping("/jsp")
 public class AdminPortalController {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminPortalController.class);
     private static final DateTimeFormatter DISPLAY_TIME_FMT =
             DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm:ss a z", Locale.ENGLISH).withZone(ZoneId.of("Asia/Kolkata"));
 
@@ -222,7 +225,7 @@ public class AdminPortalController {
             );
             redirectAttributes.addFlashAttribute("flashMessage", "Saved Google Sheets connection settings.");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not save Google Sheets settings: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not save Google Sheets settings: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard";
     }
@@ -247,7 +250,7 @@ public class AdminPortalController {
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
                     "synced", false,
-                    "detail", ex.getMessage() == null ? "Sync failed" : ex.getMessage()
+                    "detail", safeErrorMessage(ex)
             ));
         }
     }
@@ -357,7 +360,7 @@ public class AdminPortalController {
             );
             redirectAttributes.addFlashAttribute("flashMessage", "Updated refund ticket " + ticketId + " to " + status + ".");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not update refund ticket: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not update refund ticket: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard";
     }
@@ -379,7 +382,7 @@ public class AdminPortalController {
             );
             redirectAttributes.addFlashAttribute("flashMessage", "Updated consultation #" + id + " to " + status + ".");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not update consultation: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not update consultation: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard";
     }
@@ -431,7 +434,7 @@ public class AdminPortalController {
             );
             redirectAttributes.addFlashAttribute("flashMessage", "Updated job application #" + id + " to " + status + ".");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not update job application: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not update job application: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard";
     }
@@ -459,7 +462,7 @@ public class AdminPortalController {
             redirectAttributes.addFlashAttribute("flashMessage", "Added job opening '" + title.trim() + "'. Public webpage synced.");
             redirectAttributes.addFlashAttribute("jobsUpdated", true);
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not add job opening: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not add job opening: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard#sec-job-openings";
     }
@@ -493,7 +496,7 @@ public class AdminPortalController {
             redirectAttributes.addFlashAttribute("flashMessage", msg);
             redirectAttributes.addFlashAttribute("jobsUpdated", true);
         } catch (Exception ex) {
-            String errMsg = "Could not update job opening: " + ex.getMessage();
+            String errMsg = "Could not update job opening: " + safeErrorMessage(ex);
             if (isAjaxRequest(requestedWith)) {
                 return ajaxResult(HttpStatus.BAD_GATEWAY, false, errMsg, Map.of("id", id));
             }
@@ -547,7 +550,7 @@ public class AdminPortalController {
                 redirectAttributes.addFlashAttribute("jobsUpdated", true);
             }
         } catch (Exception ex) {
-            String errMsg = "Saved " + savedCount + " opening(s), then stopped: " + ex.getMessage();
+            String errMsg = "Saved " + savedCount + " opening(s), then stopped: " + safeErrorMessage(ex);
             if (isAjaxRequest(requestedWith)) {
                 HttpStatus status = ex instanceof IllegalArgumentException ? HttpStatus.BAD_REQUEST : HttpStatus.BAD_GATEWAY;
                 return ajaxResult(status, false, errMsg, Map.of("savedCount", savedCount));
@@ -581,7 +584,7 @@ public class AdminPortalController {
             redirectAttributes.addFlashAttribute("flashMessage", msg);
             redirectAttributes.addFlashAttribute("jobsUpdated", true);
         } catch (Exception ex) {
-            String errMsg = "Could not delete job opening: " + ex.getMessage();
+            String errMsg = "Could not delete job opening: " + safeErrorMessage(ex);
             if (isAjaxRequest(requestedWith)) {
                 return ajaxResult(HttpStatus.BAD_GATEWAY, false, errMsg, Map.of("deletedId", id));
             }
@@ -616,7 +619,7 @@ public class AdminPortalController {
             );
             redirectAttributes.addFlashAttribute("flashMessage", "Saved CMS page '" + title + "' (/page/" + slug + ").");
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not save CMS page: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("flashError", "Could not save CMS page: " + safeErrorMessage(ex));
         }
         return "redirect:/jsp/admin/dashboard";
     }
@@ -682,7 +685,7 @@ public class AdminPortalController {
             }
             redirectAttributes.addFlashAttribute("flashMessage", okMsg);
         } catch (Exception ex) {
-            String errMsg = "Could not delete selected " + itemLabel + "(s): " + ex.getMessage();
+            String errMsg = "Could not delete selected " + itemLabel + "(s): " + safeErrorMessage(ex);
             if (isAjaxRequest(requestedWith)) {
                 return ajaxResult(HttpStatus.BAD_GATEWAY, false, errMsg, Map.of("deleted", 0));
             }
@@ -769,5 +772,16 @@ public class AdminPortalController {
 
         public boolean isActive() { return active; }
         public void setActive(boolean active) { this.active = active; }
+    }
+
+    private static String safeErrorMessage(Exception ex) {
+        log.warn("Admin operation failed: {}", ex.getMessage());
+        if (ex instanceof IllegalArgumentException && ex.getMessage() != null && !ex.getMessage().isBlank()) {
+            return ex.getMessage();
+        }
+        if (ex instanceof HttpClientErrorException httpEx && httpEx.getStatusCode().is4xxClientError()) {
+            return "Request rejected (" + httpEx.getStatusCode().value() + "). Check your input and try again.";
+        }
+        return "Service temporarily unavailable or request rejected.";
     }
 }

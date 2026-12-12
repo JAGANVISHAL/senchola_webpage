@@ -672,6 +672,7 @@ function normalizeInternalPath(rawUrl) {
   if (!rawUrl) return null;
   const trimmed = String(rawUrl).trim();
   if (trimmed === '#' || trimmed === '') return null;
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return null;
   if (/^https?:\/\/(www\.)?senchola\.com/i.test(trimmed)) {
     const pathPart = trimmed.replace(/^https?:\/\/(www\.)?senchola\.com/i, '').replace(/^\/+|\/+$/g, '');
     if (!pathPart) return '/';
@@ -696,7 +697,8 @@ function normalizeInternalPath(rawUrl) {
     return `/page/${pathPart}`;
   }
   if (trimmed.startsWith('/')) return trimmed;
-  return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return null;
 }
 
 const DIRECTORY_META = {

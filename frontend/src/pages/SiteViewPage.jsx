@@ -209,23 +209,7 @@ export default function SiteViewPage() {
                       <code>{item.path}</code>
                     </Link>
                   ))}
-                  {matches('JSP Admin Portal', '/jsp/admin/dashboard') && (
-                    <a
-                      href={getBackendUrl('/jsp/admin/dashboard')}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sen-siteview-card"
-                      data-reveal
-                      data-reveal-dir="left"
-                    >
-                      <div className="sen-siteview-card-top">
-                        <strong>Admin Portal (Spring Boot + JSP)</strong>
-                        <span className="sen-siteview-arrow" aria-hidden="true">↗</span>
-                      </div>
-                      <span>Server-rendered JSP back-office for CMS, inquiries &amp; refunds</span>
-                      <code>/jsp/admin/dashboard</code>
-                    </a>
-                  )}
+                  {/* Private admin routes are intentionally omitted from public site maps */}
                   {matches('Dynamic XML Sitemap', '/sitemap.xml') && (
                     <a
                       href={getBackendUrl('/sitemap.xml')}

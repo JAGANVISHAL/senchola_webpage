@@ -29,10 +29,13 @@ class ApiGatewayApplicationTests {
                 .uri("/")
                 .exchange()
                 .expectStatus().isOk()
+                .expectHeader().exists("Content-Security-Policy")
+                .expectHeader().doesNotExist("X-Gateway-LoadBalancer")
                 .expectBody(String.class)
                 .value(body -> org.assertj.core.api.Assertions.assertThat(body)
                         .contains("Senchola API Gateway")
-                        .contains("/jsp/login"));
+                        .doesNotContain("/jsp/login")
+                        .doesNotContain("/actuator/health"));
 
         webTestClient.get()
                 .uri("/actuator/health")
@@ -41,6 +44,31 @@ class ApiGatewayApplicationTests {
                 .expectHeader().valueEquals("X-Content-Type-Options", "nosniff")
                 .expectHeader().valueEquals("X-Frame-Options", "SAMEORIGIN")
                 .expectHeader().valueEquals("Referrer-Policy", "strict-origin-when-cross-origin");
+
+        webTestClient.get()
+                .uri("/actuator/info")
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.get()
+                .uri("/api/content/admin/jobs")
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.get()
+                .uri("/api/inquiries/admin/summary")
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.post()
+                .uri("/api/content/jobs")
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.get()
+                .uri("/application.yml")
+                .exchange()
+                .expectStatus().isForbidden();
 
         webTestClient.get()
                 .uri("/.env")
@@ -67,6 +95,23 @@ class ApiGatewayApplicationTests {
                 .header("Origin", "http://127.0.0.1:4173")
                 .exchange()
                 .expectStatus().value(code -> org.assertj.core.api.Assertions.assertThat(code).isNotEqualTo(403));
+
+        webTestClient.post()
+                .uri("/jsp/login")
+                .header("Host", "api-gateway-production-c17924b2.up.railway.app")
+                .header("Origin", "https://api-gateway-production-c17924b2.up.railway.app")
+                .header("X-Forwarded-Proto", "https")
+                .exchange()
+                .expectHeader().exists("Strict-Transport-Security")
+                .expectStatus().value(code -> org.assertj.core.api.Assertions.assertThat(code).isNotEqualTo(403));
+
+        webTestClient.options()
+                .uri("http://127.0.0.1:" + port + "/api/inquiries/job-applications")
+                .header("Origin", "https://jaganvishal.github.io")
+                .header("Access-Control-Request-Method", "POST")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "https://jaganvishal.github.io");
     }
 
     @Test
@@ -80,6 +125,13 @@ class ApiGatewayApplicationTests {
         webTestClient.post()
                 .uri("/jsp/login")
                 .header("X-Forwarded-For", "198.51.100.42")
+                .exchange()
+                .expectStatus().isEqualTo(429)
+                .expectHeader().valueEquals("Retry-After", "60");
+
+        webTestClient.post()
+                .uri("/jsp/login")
+                .header("X-Forwarded-For", "203.0.113.99, 198.51.100.42")
                 .exchange()
                 .expectStatus().isEqualTo(429)
                 .expectHeader().valueEquals("Retry-After", "60");

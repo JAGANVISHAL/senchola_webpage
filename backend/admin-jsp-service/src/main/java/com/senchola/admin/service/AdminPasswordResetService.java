@@ -247,6 +247,13 @@ public class AdminPasswordResetService {
             try (OutputStream out = Files.newOutputStream(file)) {
                 props.store(out, "Senchola Admin JSP persisted credentials (BCrypt hash only)");
             }
+            try {
+                Set<java.nio.file.attribute.PosixFilePermission> perms =
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rw-------");
+                Files.setPosixFilePermissions(file, perms);
+            } catch (UnsupportedOperationException ignored) {
+                // Non-POSIX filesystems (e.g. Windows NTFS) inherit ACLs
+            }
         } catch (IOException ex) {
             throw new IllegalStateException("Password updated in memory, but failed writing credentials file: " + ex.getMessage(), ex);
         }
@@ -273,7 +280,7 @@ public class AdminPasswordResetService {
             sender.send(msg);
         } catch (Exception ex) {
             log.warn("Failed sending admin OTP email: {}", ex.getMessage());
-            throw new IllegalStateException("Could not deliver Gmail OTP right now: " + ex.getMessage(), ex);
+            throw new IllegalStateException("Could not deliver Gmail OTP right now. Check mail configuration or try again shortly.", ex);
         }
     }
 

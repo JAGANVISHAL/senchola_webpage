@@ -27,14 +27,19 @@ spring:
     username: sa
     password: ""
     hikari:
-      maximum-pool-size: 40
-      minimum-idle: 10
+      maximum-pool-size: 30
+      minimum-idle: 5
       connection-timeout: 10000
       idle-timeout: 300000
+      leak-detection-threshold: 10000
+  h2:
+    console:
+      enabled: false
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
+    show-sql: false
     properties:
       hibernate:
         format_sql: false
@@ -61,7 +66,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: WARN
+    com.senchola: INFO
 
 ---
 spring:
@@ -69,7 +82,7 @@ spring:
     activate:
       on-profile: mysql
   datasource:
-    url: jdbc:mysql://${DB_HOST:${MYSQLHOST:localhost}}:${DB_PORT:${MYSQLPORT:3306}}/${DB_NAME:${MYSQLDATABASE:senchola_content_db}}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:mysql://${DB_HOST:${MYSQLHOST:localhost}}:${DB_PORT:${MYSQLPORT:3306}}/${DB_NAME:${MYSQLDATABASE:senchola_content_db}}?useSSL=${DB_USE_SSL:false}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY_RETRIEVAL:true}&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${DB_USER:${MYSQLUSER:senchola}}
     password: ${DB_PASSWORD:${MYSQLPASSWORD:senchola_pass}}

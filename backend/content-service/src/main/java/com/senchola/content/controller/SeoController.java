@@ -37,8 +37,9 @@ public class SeoController {
     public ResponseEntity<String> robotsTxt() {
         String robots = "User-agent: *\n"
                 + "Allow: /\n"
-                + "Disallow: /jsp/admin/\n"
-                + "Disallow: /api/inquiries/admin/\n"
+                + "Disallow: /jsp/\n"
+                + "Disallow: /api/\n"
+                + "Disallow: /actuator/\n"
                 + "Sitemap: " + baseUrl + "/sitemap.xml\n";
         return ResponseEntity.ok()
                 .cacheControl(SEO_CACHE)

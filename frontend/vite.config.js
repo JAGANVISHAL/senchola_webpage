@@ -84,8 +84,16 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
+        manualChunks(id) {
+          if (
+            id.includes('node_modules') &&
+            (/[\\/]react[\\/]/.test(id) ||
+              /[\\/]react-dom[\\/]/.test(id) ||
+              id.includes('react-router'))
+          ) {
+            return 'vendor';
+          }
+          return undefined;
         },
       },
     },

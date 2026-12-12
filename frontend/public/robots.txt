@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /jsp/admin/
-Disallow: /api/admin/
+Disallow: /jsp/
+Disallow: /api/
+Disallow: /actuator/
 
 Sitemap: https://senchola.com/sitemap.xml

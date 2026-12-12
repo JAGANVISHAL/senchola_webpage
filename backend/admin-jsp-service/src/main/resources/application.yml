@@ -21,6 +21,7 @@ server:
       cookie:
         http-only: true
         same-site: lax
+        secure: ${COOKIE_SECURE:false}
 
 spring:
   application:
@@ -78,4 +79,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: WARN
+    com.senchola: INFO

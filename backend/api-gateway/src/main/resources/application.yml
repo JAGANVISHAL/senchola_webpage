@@ -1,5 +1,6 @@
 server:
   port: ${PORT:${SERVER_PORT:8080}}
+  forward-headers-strategy: framework
   max-http-request-header-size: 16KB
   netty:
     connection-timeout: 10s
@@ -20,6 +21,7 @@ spring:
     max-in-memory-size: 8MB
   cloud:
     gateway:
+      trusted-proxies: ".*"
       httpclient:
         connect-timeout: 5000
         response-timeout: 30s
@@ -31,26 +33,6 @@ spring:
           max-life-time: 120s
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOriginPatterns:
-              - "http://localhost:*"
-              - "http://127.0.0.1:*"
-              - "http://[::1]:*"
-              - "https://jaganvishal.github.io"
-              - "${CORS_ALLOWED_ORIGIN:https://jaganvishal.github.io}"
-              - "https://senchola.com"
-              - "https://*.senchola.com"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - PATCH
-              - DELETE
-              - OPTIONS
-            allowedHeaders: "*"
-            allowCredentials: true
       routes:
         - id: content-service-api
           uri: ${CONTENT_SERVICE_URI:lb://content-service}
@@ -79,4 +61,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: WARN
+    com.senchola: INFO

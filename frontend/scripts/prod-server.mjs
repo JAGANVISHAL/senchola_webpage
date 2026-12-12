@@ -13,7 +13,7 @@ const BACKEND_PORT = Number(process.env.BACKEND_PORT || 8080);
 
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
 const BLOCKED_PROBE_REGEX =
-  /(^|\/)(\.env|\.git|\.htaccess|\.htpasswd|wp-admin|wp-login|wp-config|xmlrpc\.php|phpmyadmin|composer\.(json|lock)|package\.json|actuator\/(env|beans|heapdump|threaddump|mappings))(\/|$)|\.(php|asp|aspx|cgi|sh|bat|cmd|ps1|pl|py|rb|dll|exe|sql|bak|swp)$/i;
+  /(^|\/)(\.env|\.git|\.htaccess|\.htpasswd|wp-admin|wp-login|wp-config|xmlrpc\.php|phpmyadmin|composer\.(json|lock)|package\.json|actuator(\/(?!health$).*)?|swagger-ui|v3\/api-docs)(\/|$)|\.(php|asp|aspx|cgi|sh|bat|cmd|ps1|pl|py|rb|dll|exe|sql|bak|swp|yml|yaml|properties|tar|gz|zip)$/i;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -112,7 +112,13 @@ function checkRateLimit(bucketKey, limit) {
   let entry = rateBuckets.get(bucketKey);
   if (!entry || now - entry.windowStart >= RATE_WINDOW_MS) {
     if (rateBuckets.size >= MAX_TRACKED_KEYS) {
-      rateBuckets.clear();
+      const cutoff = now - RATE_WINDOW_MS;
+      for (const [k, v] of rateBuckets.entries()) {
+        if (v.windowStart < cutoff) rateBuckets.delete(k);
+      }
+      if (rateBuckets.size >= MAX_TRACKED_KEYS) {
+        rateBuckets.clear();
+      }
     }
     entry = { count: 1, windowStart: now };
     rateBuckets.set(bucketKey, entry);
@@ -131,12 +137,35 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
+function isPrivateIp(ip) {
+  return (
+    ip === '127.0.0.1' ||
+    ip === '::1' ||
+    ip.startsWith('10.') ||
+    ip.startsWith('192.168.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    ip.startsWith('::ffff:127.') ||
+    ip.startsWith('fc') ||
+    ip.startsWith('fd')
+  );
+}
+
 function getClientIp(req) {
+  const remote = req.socket?.remoteAddress || 'unknown';
   const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.trim()) {
-    return fwd.split(',')[0].trim();
+  if (typeof fwd === 'string' && fwd.trim() && (remote === 'unknown' || isPrivateIp(remote))) {
+    const parts = fwd
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (let i = parts.length - 1; i >= 0; i -= 1) {
+      if (!isPrivateIp(parts[i])) {
+        return parts[i];
+      }
+    }
+    if (parts.length > 0) return parts[parts.length - 1];
   }
-  return req.socket?.remoteAddress || 'unknown';
+  return remote;
 }
 
 const proxyAgent = new http.Agent({
@@ -371,17 +400,37 @@ const server = http.createServer((req, res) => {
   if (
     decodedPath.includes('..') ||
     decodedPath.includes('\\') ||
-    BLOCKED_PROBE_REGEX.test(decodedPath)
+    BLOCKED_PROBE_REGEX.test(decodedPath) ||
+    /^\/api\/(?:content|inquiries)\/admin(?:\/|$)/i.test(decodedPath) ||
+    (decodedPath.startsWith('/api/content/') && method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS')
   ) {
     sendPlainError(res, 403, 'Forbidden');
     return;
   }
 
   const clientIp = getClientIp(req);
-  if (method === 'POST' && (reqPath === '/jsp/login' || reqPath.startsWith('/jsp/forgot-password'))) {
+  if (method === 'POST' && reqPath.startsWith('/jsp/forgot-password')) {
+    if (!checkRateLimit(`otp:${clientIp}`, 5)) {
+      res.writeHead(429, { ...BASE_SECURITY_HEADERS, 'Retry-After': '60' });
+      res.end('Too many password reset attempts. Please retry in a minute.');
+      return;
+    }
+  } else if (method === 'POST' && reqPath === '/jsp/login') {
     if (!checkRateLimit(`auth:${clientIp}`, 15)) {
       res.writeHead(429, { ...BASE_SECURITY_HEADERS, 'Retry-After': '60' });
       res.end('Too many authentication attempts. Please retry in a minute.');
+      return;
+    }
+  } else if (method === 'POST' && reqPath.startsWith('/api/cookies/')) {
+    if (!checkRateLimit(`cookie:${clientIp}`, 20)) {
+      res.writeHead(429, { ...BASE_SECURITY_HEADERS, 'Retry-After': '60', 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Too many requests. Please wait a minute.' }));
+      return;
+    }
+  } else if (method === 'GET' && reqPath.startsWith('/api/inquiries/refund-requests/')) {
+    if (!checkRateLimit(`refund:${clientIp}`, 30)) {
+      res.writeHead(429, { ...BASE_SECURITY_HEADERS, 'Retry-After': '60', 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Too many status lookup requests. Please wait a minute.' }));
       return;
     }
   } else if (method === 'POST' && reqPath.startsWith('/api/inquiries/')) {

@@ -26,15 +26,18 @@ public class CookieConsentController {
     private final CookieConsentRepository consentRepo;
     private final boolean cookieSecure;
     private final String cookieSameSite;
+    private final String ipSalt;
 
     public CookieConsentController(
             CookieConsentRepository consentRepo,
             @Value("${app.cookie.secure:false}") boolean cookieSecure,
-            @Value("${app.cookie.same-site:Lax}") String cookieSameSite
+            @Value("${app.cookie.same-site:Lax}") String cookieSameSite,
+            @Value("${app.cookie.ip-salt:senchola-cookie-consent-local-salt}") String ipSalt
     ) {
         this.consentRepo = consentRepo;
         this.cookieSecure = cookieSecure;
         this.cookieSameSite = cookieSameSite;
+        this.ipSalt = ipSalt;
     }
 
     @PostMapping("/consent")
@@ -54,7 +57,7 @@ public class CookieConsentController {
         record.setFunctional(payload.functional());
         record.setAnalytics(payload.analytics());
         record.setMarketing(payload.marketing());
-        record.setIpHash(sha256(extractClientIp(request)));
+        record.setIpHash(sha256(ipSalt + ":" + extractClientIp(request)));
         String ua = request.getHeader("User-Agent");
         record.setUserAgent(ua == null ? "" : ua.substring(0, Math.min(ua.length(), 300)));
         record.setConsentedAt(Instant.now());
@@ -113,11 +116,30 @@ public class CookieConsentController {
     }
 
     private static String extractClientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+        String remote = request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
+        boolean trustedPeer = "127.0.0.1".equals(remote)
+                || "::1".equals(remote)
+                || remote.startsWith("10.")
+                || remote.startsWith("192.168.")
+                || remote.matches("^172\\.(1[6-9]|2\\d|3[01])\\..*");
+        if (trustedPeer) {
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                String[] parts = forwarded.split(",");
+                for (int i = parts.length - 1; i >= 0; i--) {
+                    String c = parts[i].trim();
+                    if (!c.isEmpty() && !c.equals("127.0.0.1") && !c.equals("::1")
+                            && !c.startsWith("10.") && !c.startsWith("192.168.")) {
+                        return c;
+                    }
+                }
+                for (int i = parts.length - 1; i >= 0; i--) {
+                    String c = parts[i].trim();
+                    if (!c.isEmpty()) return c;
+                }
+            }
         }
-        return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
+        return remote;
     }
 
     private static String sha256(String input) {
